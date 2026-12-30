@@ -2,7 +2,6 @@ import crypto from 'crypto';
 import { ReadonlyRequestCookies } from 'next/dist/server/web/spec-extension/adapters/request-cookies';
 import z from 'zod';
 import redis from '@/lib/redis';
-import { updateUserSchema } from '../schemas';
 
 export const sessionSchema = z.object({
   id: z.string(),
@@ -81,7 +80,7 @@ async function getUserSessionById(sessionId: string) {
 
 export async function updateUserSession(
   cookies: ReadonlyRequestCookies,
-  data: z.infer<typeof updateUserSchema>
+  data: z.infer<typeof sessionSchema>
 ) {
   const sessionId = cookies.get(SESSION_COOKIE_NAME)?.value;
 
@@ -91,7 +90,7 @@ export async function updateUserSession(
 
   if (!oldData) throw new Error('No session found');
 
-  const parsedData = updateUserSchema.parse(JSON.parse(oldData));
+  const parsedData = sessionSchema.parse(JSON.parse(oldData));
 
   const updatedData = {
     ...parsedData,
