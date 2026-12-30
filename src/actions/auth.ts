@@ -10,6 +10,7 @@ import {
 } from '@/lib/auth/password-hasher';
 import { createSession, removeUserSession } from '@/lib/auth/session';
 import { cookies } from 'next/headers';
+import redis from '@/lib/redis';
 
 export async function signIn(unsafeData: z.infer<typeof signInSchema>) {
   const { data, success, error } = signInSchema.safeParse(unsafeData);
@@ -97,6 +98,8 @@ export async function signUp(unsafeData: z.infer<typeof signUpSchema>) {
         status: 409,
         message: 'User with this email already exists',
       };
+
+    await redis.ping();
 
     const salt = generateSalt();
     const hashedPassword = await hashPassword(password, salt);
