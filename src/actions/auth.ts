@@ -117,7 +117,14 @@ export async function signUp(unsafeData: z.infer<typeof signUpSchema>) {
       },
     });
 
-    await createSession(await cookies(), user);
+    try {
+      await createSession(await cookies(), user);
+    } catch (e) {
+      await prisma.user.delete({
+        where: { id: user.id },
+      });
+      throw e;
+    }
 
     return {
       success: true,
